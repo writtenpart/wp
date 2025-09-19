@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Clean Article CSS</title>
+  <style>
+    textarea, .output { width: 100%; padding: 6px; }
+    textarea { height: 200px; }
+    .output { white-space: pre-wrap; border: 1px solid #000; min-height: 200px; margin-top: 10px; cursor:pointer;}
+    button { margin-top:10px; }
+  </style>
+</head>
+<body>
+
+<h2>Paste Raw HTML Source</h2>
+<textarea id="rawHtml" placeholder="Paste article HTML..."></textarea>
+<br>
+<button onclick="cleanCSS()">Clean CSS</button>
+
+<h2>Output (Double-click to copy)</h2>
+<div id="output" class="output"></div>
+<p>Double-click inside the output box to copy all cleaned code.</p>
+
+<script>
+function cleanCSS(){
+  let input = document.getElementById("rawHtml").value;
+
+  // Parse HTML string
+  let parser = new DOMParser();
+  let doc = parser.parseFromString(input, "text/html");
+
+  // Remove <style> tags
+  doc.querySelectorAll("style").forEach(el => el.remove());
+
+  // Remove <link rel="stylesheet">
+  doc.querySelectorAll("link[rel='stylesheet']").forEach(el => el.remove());
+
+  // Remove inline style=""
+  doc.querySelectorAll("[style]").forEach(el => el.removeAttribute("style"));
+
+  // OPTIONAL: also remove <script> tags for safety/content-only
+  doc.querySelectorAll("script").forEach(el => el.remove());
+
+  // Export cleaned inner HTML
+  let cleaned = doc.body.innerHTML;
+
+  document.getElementById("output").textContent = cleaned;
+}
+
+// Double click → copy full content
+document.getElementById("output").addEventListener("dblclick", function(){
+  let text = this.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    alert("Cleaned article copied!");
+  });
+});
+</script>
+
+</body>
+</html>
